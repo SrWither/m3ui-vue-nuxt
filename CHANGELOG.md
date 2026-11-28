@@ -5,6 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.5.3] - 2026-11-28
+
+### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.8.1 (the playground and the dev dependency are on `^1.8.1`); its new components (`MSpreadsheet`, `MFormRenderer`, `MFormBuilder`) are auto-imported like the rest, and `MPdfSigner`, from the library's new `/pdf-sign` entry, when `pdf-lib` is installed (it needs `pdfjs-dist` too). The spreadsheet formula helpers (`createSheetEvaluator`, `shiftFormula`…) aren't composables, so they aren't auto-imported: import them from `@m3ui-vue/m3ui-vue`
+
+---
+
 ## [0.5.2] - 2026-11-27
 
 ### Changed
