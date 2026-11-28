@@ -20,6 +20,7 @@ const OPTIONAL_ENTRIES: Record<string, string> = {
   [`${LIB}/barcode`]: 'jsbarcode',
   [`${LIB}/map`]: 'maplibre-gl',
   [`${LIB}/pdf`]: 'pdfjs-dist',
+  [`${LIB}/pdf-sign`]: 'pdf-lib',
 }
 
 export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
