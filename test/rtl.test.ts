@@ -17,4 +17,8 @@ describe('dir', async () => {
     expect(drawer).toContain('border-l ')
     expect(drawer).not.toContain('border-r ')
   })
+
+  it('ripple: false turns the ripple off from the server render on', async () => {
+    expect(await $fetch<string>('/')).toMatch(/<html[^>]*data-m3-ripple="off"/)
+  })
 })

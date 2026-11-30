@@ -78,6 +78,11 @@ export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
    * of jumping once hydrated. Without it, a `dir` in `app.head.htmlAttrs` is used. Needs `@m3ui-vue/m3ui-vue` 1.9.0.
    */
   dir?: 'ltr' | 'rtl'
+  /**
+   * `false` turns off the press ripple everywhere (the state layer stays): sets `data-m3-ripple="off"` on `<html>`,
+   * so it's off from the server render on. Needs `@m3ui-vue/m3ui-vue` 1.10.0.
+   */
+  ripple?: boolean
 }
 
 export default defineNuxtModule<ModuleOptions>({
@@ -102,7 +107,8 @@ export default defineNuxtModule<ModuleOptions>({
 
     // The reading direction: set on <html> when given here, else read from the app's own htmlAttrs, and handed to
     // the plugin so server rendering knows it
-    const htmlAttrs = (nuxt.options.app.head.htmlAttrs ??= {}) as { dir?: string }
+    const htmlAttrs = (nuxt.options.app.head.htmlAttrs ??= {}) as { 'dir'?: string, 'data-m3-ripple'?: string }
+    if (options.ripple === false) htmlAttrs['data-m3-ripple'] = 'off'
     if (options.dir) htmlAttrs.dir = options.dir
     else if (htmlAttrs.dir === 'rtl' || htmlAttrs.dir === 'ltr') plugin.dir = htmlAttrs.dir
 

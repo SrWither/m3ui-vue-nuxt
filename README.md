@@ -110,6 +110,8 @@ Everything `createM3UI()` takes, plus what the module itself does:
 | `themeScript` | `true` | Inline `themeInitScript()` in `<head>` |
 | `mapWorker` | `true` | With maplibre-gl 6 installed, emit its worker and hand it to `MMap` (`setMapWorker()`) in the browser, or maps stay blank. `false` to call `setMapWorker()` yourself; maplibre-gl 5 needs nothing (lib 1.6.0) |
 | `storagePrefix` | | A prefix for the cookies and stored keys (`'shop'` → `shop-m3-theme`…), so apps on one domain under different paths keep their own theme and palette; the server reads the prefixed cookies. Needs `@m3ui-vue/m3ui-vue` 1.2.2 |
+| `dir` | | `'rtl'` sets `dir="rtl"` on `<html>` and tells the components on the server, so a drawer renders on the right side from the start (lib 1.9.0) |
+| `ripple` | `true` | `false` turns the press ripple off everywhere, from the server render on (`data-m3-ripple="off"` on `<html>`; lib 1.10.0) |
 
 ## With @nuxtjs/i18n
 
