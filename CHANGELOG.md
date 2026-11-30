@@ -5,6 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.6.0] - 2026-11-29
+
+### Added
+- `dir` option (`'ltr' | 'rtl'`): `'rtl'` sets `dir="rtl"` on `<html>` and passes it to `createM3UI({ dir })`, so server rendering places what depends on the direction (`MNavigationDrawer`'s edge) on the page's side instead of jumping once hydrated. Without it, a `dir` in `app.head.htmlAttrs` is used. Needs `@m3ui-vue/m3ui-vue` 1.9.0
+- `locale: 'ar'` (Arabic), and Arabic for `locale: 'auto'`
+
+### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.9.0 (the playground and the dev dependency are on `^1.9.0`), which adds right-to-left support
+
+---
+
 ## [0.5.3] - 2026-11-28
 
 ### Changed
