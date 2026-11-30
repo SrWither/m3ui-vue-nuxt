@@ -6,7 +6,7 @@ import type { M3Locale, M3UIOptions } from '@m3ui-vue/m3ui-vue'
 const LIB = '@m3ui-vue/m3ui-vue'
 
 /** The presets shipped in `@m3ui-vue/m3ui-vue/locales`, by language code. English is the built-in default. */
-const LOCALE_PRESETS = { es: 'esLocale', fr: 'frLocale', pt: 'ptLocale', de: 'deLocale', ja: 'jaLocale', zh: 'zhLocale', ko: 'koLocale' } as const
+const LOCALE_PRESETS = { es: 'esLocale', fr: 'frLocale', pt: 'ptLocale', de: 'deLocale', ja: 'jaLocale', zh: 'zhLocale', ko: 'koLocale', ar: 'arLocale' } as const
 export type LocalePreset = keyof typeof LOCALE_PRESETS | 'en'
 
 /** Components living in their own entry point, registered only when their optional peer dependency is installed. */
@@ -25,7 +25,7 @@ const OPTIONAL_ENTRIES: Record<string, string> = {
 
 export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
   /**
-   * Built-in text: a preset's language code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`; `'en'` is the
+   * Built-in text: a preset's language code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`, `'ar'`; `'en'` is the
    * default), your own strings, which override English, or `'auto'` to follow `@nuxtjs/i18n`'s current language
    * (by its language tag, `es-AR` → `es`; English where there's no preset), switching with it.
    */
@@ -72,6 +72,12 @@ export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
    * yourself. maplibre-gl 5 needs nothing. Needs `@m3ui-vue/m3ui-vue` 1.6.0. Default `true`.
    */
   mapWorker?: boolean
+  /**
+   * The app's reading direction. `'rtl'` sets `dir="rtl"` on `<html>` and tells the components on the server, so
+   * what they place by the direction while rendering (the edge `MNavigationDrawer` sits on) matches the page instead
+   * of jumping once hydrated. Without it, a `dir` in `app.head.htmlAttrs` is used. Needs `@m3ui-vue/m3ui-vue` 1.9.0.
+   */
+  dir?: 'ltr' | 'rtl'
 }
 
 export default defineNuxtModule<ModuleOptions>({
@@ -93,6 +99,12 @@ export default defineNuxtModule<ModuleOptions>({
     const logger = useLogger('@m3ui-vue/nuxt')
     const resolver = createResolver(import.meta.url)
     const { components, composables, css, cookies, viewportHints, themeScript, mapWorker, locale, ...plugin } = options
+
+    // The reading direction: set on <html> when given here, else read from the app's own htmlAttrs, and handed to
+    // the plugin so server rendering knows it
+    const htmlAttrs = (nuxt.options.app.head.htmlAttrs ??= {}) as { dir?: string }
+    if (options.dir) htmlAttrs.dir = options.dir
+    else if (htmlAttrs.dir === 'rtl' || htmlAttrs.dir === 'ltr') plugin.dir = htmlAttrs.dir
 
     // The library's own API index (dist/api.json) lists every component and composable with its entry point
     const entry = await resolvePath(LIB, { extensions: ['.js', '.mjs'] })
