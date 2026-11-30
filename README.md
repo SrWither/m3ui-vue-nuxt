@@ -78,6 +78,7 @@ The composables are prefixed so they can't clash with other modules (`useDevice`
 | `useThemeTokens` | `useM3ThemeTokens` |
 | `useColorPalette` | `useM3ColorPalette` |
 | `useToast` | `useM3Toast` |
+| `useUndo` | `useM3Undo` |
 | `useNotification` | `useM3Notification` |
 | `useLocale` | `useM3Locale` |
 | `useDevice` | `useM3Device` |
