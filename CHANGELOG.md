@@ -5,6 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.7.0] - 2026-11-30
+
+### Added
+- `ripple` option: `false` turns the press ripple off everywhere, from the server render on (sets `data-m3-ripple="off"` on `<html>` and passes `ripple: false` to `createM3UI()`). Needs `@m3ui-vue/m3ui-vue` 1.10.0
+- `useUndo` auto-imported as `useM3Undo` (like every composable the library adds, from its API index)
+
+### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.10.1 (the playground and the dev dependency are on `^1.10.1`)
+
+---
+
 ## [0.6.0] - 2026-11-29
 
 ### Added
