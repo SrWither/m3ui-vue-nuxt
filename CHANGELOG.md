@@ -5,13 +5,16 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [0.8.0] - Unreleased
+## [0.8.0] - 2026-12-04
 
 ### Added
 - `motionScheme` option: `'expressive'` gives the components that follow the app's motion scheme M3 Expressive's springs, from the server render on (sets `data-m3-motion-scheme` on `<html>`). Needs `@m3ui-vue/m3ui-vue` 1.11.0
 - `reducedMotion` option: `'always'` cuts animations down whatever the device says (sets `data-m3-motion="reduce"` on `<html>`). Needs 1.11.0
 - `locale: 'pl'` (Polish preset, lib 1.11.0)
 - `useConfirm` auto-imported as `useM3Confirm`
+
+### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.11.0 (the playground and the dev dependency are on `^1.11.0`)
 
 ## [0.7.0] - 2026-11-30
 
