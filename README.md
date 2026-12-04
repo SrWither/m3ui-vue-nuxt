@@ -78,6 +78,7 @@ The composables are prefixed so they can't clash with other modules (`useDevice`
 | `useThemeTokens` | `useM3ThemeTokens` |
 | `useColorPalette` | `useM3ColorPalette` |
 | `useToast` | `useM3Toast` |
+| `useConfirm` | `useM3Confirm` |
 | `useUndo` | `useM3Undo` |
 | `useNotification` | `useM3Notification` |
 | `useLocale` | `useM3Locale` |
@@ -101,7 +102,7 @@ Everything `createM3UI()` takes, plus what the module itself does:
 | Option | Default | |
 |---|---|---|
 | `palette`, `seed`, `seedOptions`, `contrast`, `persistPalette`, `customPalettes`, `themeColor` | | As in `createM3UI()` |
-| `locale` | English | A preset's code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`), your own strings, or `'auto'` to follow `@nuxtjs/i18n` |
+| `locale` | English | A preset's code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`, `'ar'`, `'pl'` from lib 1.11.0), your own strings, or `'auto'` to follow `@nuxtjs/i18n` |
 | `components` | `true` | Auto-import the components |
 | `composables` | `{ prefix: 'M3' }` | Auto-import the composables with this prefix; `false` to import them yourself |
 | `css` | `true` | Add `@m3ui-vue/m3ui-vue/styles` |
@@ -112,6 +113,8 @@ Everything `createM3UI()` takes, plus what the module itself does:
 | `storagePrefix` | | A prefix for the cookies and stored keys (`'shop'` → `shop-m3-theme`…), so apps on one domain under different paths keep their own theme and palette; the server reads the prefixed cookies. Needs `@m3ui-vue/m3ui-vue` 1.2.2 |
 | `dir` | | `'rtl'` sets `dir="rtl"` on `<html>` and tells the components on the server, so a drawer renders on the right side from the start (lib 1.9.0) |
 | `ripple` | `true` | `false` turns the press ripple off everywhere, from the server render on (`data-m3-ripple="off"` on `<html>`; lib 1.10.0) |
+| `motionScheme` | `'standard'` | `'expressive'` gives sheets, drawers, menus and the other components that follow the app's scheme M3 Expressive's bouncier springs (`data-m3-motion-scheme` on `<html>`; lib 1.11.0) |
+| `reducedMotion` | `'system'` | `'always'` cuts animations down whatever the device says, from the server render on (`data-m3-motion="reduce"` on `<html>`; lib 1.11.0) |
 
 ## With @nuxtjs/i18n
 

@@ -6,7 +6,7 @@ import type { M3Locale, M3UIOptions } from '@m3ui-vue/m3ui-vue'
 const LIB = '@m3ui-vue/m3ui-vue'
 
 /** The presets shipped in `@m3ui-vue/m3ui-vue/locales`, by language code. English is the built-in default. */
-const LOCALE_PRESETS = { es: 'esLocale', fr: 'frLocale', pt: 'ptLocale', de: 'deLocale', ja: 'jaLocale', zh: 'zhLocale', ko: 'koLocale', ar: 'arLocale' } as const
+const LOCALE_PRESETS = { es: 'esLocale', fr: 'frLocale', pt: 'ptLocale', de: 'deLocale', ja: 'jaLocale', zh: 'zhLocale', ko: 'koLocale', ar: 'arLocale', pl: 'plLocale' } as const
 export type LocalePreset = keyof typeof LOCALE_PRESETS | 'en'
 
 /** Components living in their own entry point, registered only when their optional peer dependency is installed. */
@@ -25,7 +25,7 @@ const OPTIONAL_ENTRIES: Record<string, string> = {
 
 export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
   /**
-   * Built-in text: a preset's language code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`, `'ar'`; `'en'` is the
+   * Built-in text: a preset's language code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`, `'ar'`, `'pl'` from lib 1.11.0; `'en'` is the
    * default), your own strings, which override English, or `'auto'` to follow `@nuxtjs/i18n`'s current language
    * (by its language tag, `es-AR` → `es`; English where there's no preset), switching with it.
    */
@@ -83,6 +83,16 @@ export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
    * so it's off from the server render on. Needs `@m3ui-vue/m3ui-vue` 1.10.0.
    */
   ripple?: boolean
+  /**
+   * `'expressive'` gives the components that follow the app's motion scheme its bouncier springs: sets
+   * `data-m3-motion-scheme` on `<html>`. Needs `@m3ui-vue/m3ui-vue` 1.11.0.
+   */
+  motionScheme?: 'standard' | 'expressive'
+  /**
+   * `'always'` cuts animations down whatever the device's setting: sets `data-m3-motion="reduce"` on `<html>`, so
+   * it applies from the server render on. Needs `@m3ui-vue/m3ui-vue` 1.11.0.
+   */
+  reducedMotion?: 'system' | 'always'
 }
 
 export default defineNuxtModule<ModuleOptions>({
@@ -107,8 +117,10 @@ export default defineNuxtModule<ModuleOptions>({
 
     // The reading direction: set on <html> when given here, else read from the app's own htmlAttrs, and handed to
     // the plugin so server rendering knows it
-    const htmlAttrs = (nuxt.options.app.head.htmlAttrs ??= {}) as { 'dir'?: string, 'data-m3-ripple'?: string }
+    const htmlAttrs = (nuxt.options.app.head.htmlAttrs ??= {}) as { 'dir'?: string, 'data-m3-ripple'?: string, 'data-m3-motion-scheme'?: string, 'data-m3-motion'?: string }
     if (options.ripple === false) htmlAttrs['data-m3-ripple'] = 'off'
+    if (options.motionScheme === 'expressive') htmlAttrs['data-m3-motion-scheme'] = 'expressive'
+    if (options.reducedMotion === 'always') htmlAttrs['data-m3-motion'] = 'reduce'
     if (options.dir) htmlAttrs.dir = options.dir
     else if (htmlAttrs.dir === 'rtl' || htmlAttrs.dir === 'ltr') plugin.dir = htmlAttrs.dir
 
