@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import * as m3 from '@m3ui-vue/m3ui-vue'
 import { createM3UI, themeInitScript, type M3InitialState } from '@m3ui-vue/m3ui-vue'
 import { defineNuxtPlugin, useCookie, useHead, useRequestEvent, useRequestHeaders, useRequestURL, useState } from '#app'
-import { autoLocale, cookies, locale, localePresets, options, themeScript, viewportHints } from '#build/m3ui.options.mjs'
+import { autoLocale, cookies, locale, localePresets, options, plugins, themeScript, viewportHints } from '#build/m3ui.options.mjs'
 
 type Viewport = { width: number, height: number }
 // m3ui-vue ≥ 1.2.0: the cookie, the viewport client hints, or a guess from the kind of device on a first visit
@@ -68,7 +68,7 @@ export default defineNuxtPlugin({
       : locale
 
     // isHydrating: the adaptive layouts and the composables render their first client frame like the server did
-    nuxtApp.vueApp.use(createM3UI({ ...options, locale: appLocale, cookies, initialState, isHydrating: () => !!nuxtApp.isHydrating }))
+    nuxtApp.vueApp.use(createM3UI({ ...options, ...(plugins.length ? { plugins } : {}), locale: appLocale, cookies, initialState, isHydrating: () => !!nuxtApp.isHydrating }))
 
     // Before the first paint: the server-rendered page otherwise shows light mode and the default palette until the
     // app's JS applies the user's choice

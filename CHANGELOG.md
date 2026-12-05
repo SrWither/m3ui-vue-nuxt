@@ -5,6 +5,11 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.10.0] - Unreleased
+
+### Added
+- `plugins`: m3ui-vue plugins by package name, installed with the library; their package.json `m3ui` manifest (`components`, `composables`, `styles`) is auto-imported. Needs `@m3ui-vue/m3ui-vue` 1.14.0
+
 ## [0.9.0] - 2026-12-05
 
 ### Changed

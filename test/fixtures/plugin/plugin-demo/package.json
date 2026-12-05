@@ -1,0 +1,7 @@
+{
+  "name": "m3ui-vue-plugin-demo",
+  "type": "module",
+  "main": "./index.mjs",
+  "keywords": ["m3ui-vue-plugin"],
+  "m3ui": { "components": ["MDemoBoat"], "composables": ["useDemoSpeed"] }
+}

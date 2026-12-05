@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { addComponent, addImports, addPlugin, addTemplate, addTypeTemplate, createResolver, defineNuxtModule, hasNuxtModule, resolvePath, tryResolveModule, useLogger } from '@nuxt/kit'
 import type { M3Locale, M3UIOptions } from '@m3ui-vue/m3ui-vue'
@@ -25,7 +25,30 @@ const OPTIONAL_ENTRIES: Record<string, string> = {
   [`${LIB}/pdf-sign`]: 'pdf-lib',
 }
 
-export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
+/** What a plugin package declares in its package.json under `m3ui`, so the module can wire it up */
+interface PluginManifest {
+  /** Component names exported from the package's main entry */
+  components?: string[]
+  /** Composable names exported from the package's main entry (imported as they are, no prefix) */
+  composables?: string[]
+  /** A stylesheet to add, like the library's own `/styles` (`'m3ui-vue-plugin-boats/styles'`) */
+  styles?: string
+}
+
+/** The package.json of an installed package: walk up from its resolved entry to the folder named after it */
+function readPackageJson(entry: string, name: string): { m3ui?: PluginManifest } | undefined {
+  let dir = dirname(entry)
+  while (dir !== dirname(dir)) {
+    const file = join(dir, 'package.json')
+    if (existsSync(file)) {
+      const pkg = JSON.parse(readFileSync(file, 'utf8'))
+      if (pkg.name === name) return pkg
+    }
+    dir = dirname(dir)
+  }
+}
+
+export interface ModuleOptions extends Omit<M3UIOptions, 'locale' | 'plugins'> {
   /**
    * Built-in text: a preset's language code (`'es'`, `'fr'`, `'pt'`, `'de'`, `'ja'`, `'zh'`, `'ko'`, `'ar'`, `'pl'` from lib 1.11.0; `'en'` is the
    * default), your own strings, which override English, or `'auto'` to follow `@nuxtjs/i18n`'s current language
@@ -47,6 +70,13 @@ export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
    * `@m3ui-vue/m3ui-vue`. Default `{ prefix: 'M3' }`.
    */
   composables?: boolean | { prefix?: string }
+  /**
+   * m3ui-vue plugins to install, by package name (`['m3ui-vue-plugin-boats']`): each one's default export (a
+   * `defineM3Plugin()`) is installed with the library, and what its package.json lists under `m3ui` is wired up:
+   * its components and composables auto-imported, its stylesheet added. Its Tailwind theme (`@import
+   * 'm3ui-vue-plugin-boats/theme'`) still goes in your CSS, after the library's.
+   */
+  plugins?: string[]
   /** Add the components' own stylesheet (`@m3ui-vue/m3ui-vue/styles`). Default `true`. */
   css?: boolean
   /**
@@ -116,7 +146,7 @@ export default defineNuxtModule<ModuleOptions>({
   async setup(options, nuxt) {
     const logger = useLogger('@m3ui-vue/nuxt')
     const resolver = createResolver(import.meta.url)
-    const { components, composables, css, cookies, viewportHints, themeScript, mapWorker, locale, ...plugin } = options
+    const { components, composables, css, cookies, viewportHints, themeScript, mapWorker, locale, plugins: pluginPackages = [], ...plugin } = options
 
     // The reading direction: set on <html> when given here, else read from the app's own htmlAttrs, and handed to
     // the plugin so server rendering knows it
@@ -167,6 +197,27 @@ export default defineNuxtModule<ModuleOptions>({
 
     if (css) nuxt.options.css.push(`${LIB}/styles`)
 
+    // Plugin packages: their default export goes to createM3UI({ plugins }), their manifest says what to import
+    const installed: string[] = []
+    for (const name of pluginPackages) {
+      let pluginEntry: string
+      try {
+        pluginEntry = await resolvePath(name, { extensions: ['.js', '.mjs'] })
+        if (!existsSync(pluginEntry)) throw new Error('missing')
+      }
+      catch {
+        logger.error(`m3ui plugin '${name}' isn't installed`)
+        continue
+      }
+      installed.push(name)
+      const manifest = readPackageJson(pluginEntry, name)?.m3ui ?? {}
+      if (components) {
+        for (const component of manifest.components ?? []) addComponent({ name: component, export: component, filePath: name })
+      }
+      if (composables && manifest.composables?.length) addImports(manifest.composables.map(value => ({ name: value, from: name })))
+      if (manifest.styles) nuxt.options.css.push(manifest.styles)
+    }
+
     // maplibre-gl 6 loads its worker from its own file: Vite emits it with `?worker&url`, and MMap gets its URL
     if (mapWorker && api.values.some(value => value.name === 'setMapWorker') && await isAvailable(`${LIB}/map`)) {
       const pkg = await tryResolveModule('maplibre-gl/package.json', nuxt.options.modulesDir)
@@ -198,6 +249,8 @@ export default defineNuxtModule<ModuleOptions>({
       filename: 'm3ui.options.mjs',
       getContents: () => [
         preset ? `import { ${preset} } from '${LIB}/locales'` : '',
+        ...installed.map((name, i) => `import m3Plugin${i} from '${name}'`),
+        `export const plugins = [${installed.map((_, i) => `m3Plugin${i}`).join(', ')}]`,
         auto ? `import * as presets from '${LIB}/locales'` : '',
         `export const options = ${JSON.stringify(plugin)}`,
         `export const locale = ${preset ?? (typeof locale === 'object' ? JSON.stringify(locale) : 'undefined')}`,
@@ -213,6 +266,7 @@ export default defineNuxtModule<ModuleOptions>({
       getContents: () => [
         `declare module '#build/m3ui.options.mjs' {`,
         `  export const options: import('${LIB}').M3UIOptions`,
+        `  export const plugins: import('vue').Plugin[]`,
         `  export const locale: Partial<import('${LIB}').M3Locale> | undefined`,
         `  export const autoLocale: boolean`,
         `  export const localePresets: Record<string, Partial<import('${LIB}').M3Locale>>`,

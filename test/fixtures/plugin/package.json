@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "name": "plugin",
+  "type": "module"
+}

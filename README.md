@@ -111,6 +111,7 @@ Everything `createM3UI()` takes, plus what the module itself does:
 | `themeScript` | `true` | Inline `themeInitScript()` in `<head>` |
 | `mapWorker` | `true` | With maplibre-gl 6 installed, emit its worker and hand it to `MMap` (`setMapWorker()`) in the browser, or maps stay blank. `false` to call `setMapWorker()` yourself; maplibre-gl 5 needs nothing (lib 1.6.0) |
 | `storagePrefix` | | A prefix for the cookies and stored keys (`'shop'` → `shop-m3-theme`…), so apps on one domain under different paths keep their own theme and palette; the server reads the prefixed cookies. Needs `@m3ui-vue/m3ui-vue` 1.2.2 |
+| `plugins` | | m3ui-vue plugins by package name (`['m3ui-vue-plugin-boats']`): each is installed with the library, and the components, composables and stylesheet its package.json lists under `m3ui` are auto-imported/added. Its Tailwind theme still goes in your CSS. Needs `@m3ui-vue/m3ui-vue` 1.14.0 |
 | `dir` | | `'rtl'` sets `dir="rtl"` on `<html>` and tells the components on the server, so a drawer renders on the right side from the start (lib 1.9.0). Without it, `'rtl'` with the `'ar'` locale |
 | `ripple` | `true` | `false` turns the press ripple off everywhere, from the server render on (`data-m3-ripple="off"` on `<html>`; lib 1.10.0) |
 | `motionScheme` | `'standard'` | `'expressive'` gives sheets, drawers, menus and the other components that follow the app's scheme M3 Expressive's bouncier springs (`data-m3-motion-scheme` on `<html>`; lib 1.11.0) |
