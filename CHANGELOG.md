@@ -5,6 +5,12 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.8.1] - 2026-12-04
+
+### Changed
+- The repository moved to the `m3ui-vue` GitHub organization (github.com/m3ui-vue/m3ui-vue-nuxt)
+- Tested with `@m3ui-vue/m3ui-vue` 1.12.0: its games components (MSpinWheel, MRoulette, MSlotMachine…) are auto-imported like the rest
+
 ## [0.8.0] - 2026-12-04
 
 ### Added

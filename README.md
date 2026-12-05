@@ -12,8 +12,8 @@ user's theme (dark mode, palette, contrast) on the server-rendered page before t
 
 > **Beta.** Server-side rendering and this module are new. Every component renders on the server and is tested
 > there, but real apps will find cases we haven't: if something breaks, renders differently on the server, or Vue
-> warns about a hydration mismatch, please [open an issue](https://github.com/SrWither/m3ui-vue-nuxt/issues) (or on
-> [m3ui-vue](https://github.com/SrWither/m3ui-vue/issues) for a component).
+> warns about a hydration mismatch, please [open an issue](https://github.com/m3ui-vue/m3ui-vue-nuxt/issues) (or on
+> [m3ui-vue](https://github.com/m3ui-vue/m3ui-vue/issues) for a component).
 
 ## Install
 
@@ -49,7 +49,7 @@ The theme and the palettes are Tailwind CSS, so they go in your own stylesheet, 
 @import '@m3ui-vue/m3ui-vue/palettes';
 ```
 
-Load the fonts as the [library's README](https://github.com/SrWither/m3ui-vue#fonts) says (Roboto and Material Symbols),
+Load the fonts as the [library's README](https://github.com/m3ui-vue/m3ui-vue#fonts) says (Roboto and Material Symbols),
 for example in `app.head.link`.
 
 ## Usage
