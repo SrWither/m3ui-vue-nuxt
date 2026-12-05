@@ -5,6 +5,11 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.8.2] - 2026-12-05
+
+### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.13.0: `MMenuBar` is auto-imported like the rest
+
 ## [0.8.1] - 2026-12-04
 
 ### Changed
