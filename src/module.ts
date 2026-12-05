@@ -8,6 +8,8 @@ const LIB = '@m3ui-vue/m3ui-vue'
 /** The presets shipped in `@m3ui-vue/m3ui-vue/locales`, by language code. English is the built-in default. */
 const LOCALE_PRESETS = { es: 'esLocale', fr: 'frLocale', pt: 'ptLocale', de: 'deLocale', ja: 'jaLocale', zh: 'zhLocale', ko: 'koLocale', ar: 'arLocale', pl: 'plLocale' } as const
 export type LocalePreset = keyof typeof LOCALE_PRESETS | 'en'
+/** Presets of right-to-left languages: they set `dir="rtl"` unless `dir` says otherwise */
+const RTL_PRESETS: readonly string[] = ['ar']
 
 /** Components living in their own entry point, registered only when their optional peer dependency is installed. */
 const OPTIONAL_ENTRIES: Record<string, string> = {
@@ -75,7 +77,8 @@ export interface ModuleOptions extends Omit<M3UIOptions, 'locale'> {
   /**
    * The app's reading direction. `'rtl'` sets `dir="rtl"` on `<html>` and tells the components on the server, so
    * what they place by the direction while rendering (the edge `MNavigationDrawer` sits on) matches the page instead
-   * of jumping once hydrated. Without it, a `dir` in `app.head.htmlAttrs` is used. Needs `@m3ui-vue/m3ui-vue` 1.9.0.
+   * of jumping once hydrated. Without it, a `dir` in `app.head.htmlAttrs` is used, else `'rtl'` with a right-to-left
+   * `locale` preset (`'ar'`). Needs `@m3ui-vue/m3ui-vue` 1.9.0.
    */
   dir?: 'ltr' | 'rtl'
   /**
@@ -123,6 +126,8 @@ export default defineNuxtModule<ModuleOptions>({
     if (options.reducedMotion === 'always') htmlAttrs['data-m3-motion'] = 'reduce'
     if (options.dir) htmlAttrs.dir = options.dir
     else if (htmlAttrs.dir === 'rtl' || htmlAttrs.dir === 'ltr') plugin.dir = htmlAttrs.dir
+    // An Arabic preset reads right to left: the page gets the direction too, not only the strings
+    else if (typeof locale === 'string' && RTL_PRESETS.includes(locale)) htmlAttrs.dir = plugin.dir = 'rtl'
 
     // The library's own API index (dist/api.json) lists every component and composable with its entry point
     const entry = await resolvePath(LIB, { extensions: ['.js', '.mjs'] })

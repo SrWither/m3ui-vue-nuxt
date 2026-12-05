@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import * as m3 from '@m3ui-vue/m3ui-vue'
 import { createM3UI, themeInitScript, type M3InitialState } from '@m3ui-vue/m3ui-vue'
-import { defineNuxtPlugin, useCookie, useHead, useRequestEvent, useRequestHeaders, useState } from '#app'
+import { defineNuxtPlugin, useCookie, useHead, useRequestEvent, useRequestHeaders, useRequestURL, useState } from '#app'
 import { autoLocale, cookies, locale, localePresets, options, themeScript, viewportHints } from '#build/m3ui.options.mjs'
 
 type Viewport = { width: number, height: number }
@@ -12,6 +12,9 @@ const fromHeaders = (m3 as { viewportFromHeaders?: (headers: Record<string, stri
 const prefix = (options as { storagePrefix?: string }).storagePrefix ?? ''
 const key = (name: string) => (prefix ? `${prefix}-${name}` : name)
 const HINTS = 'Sec-CH-Viewport-Width, Sec-CH-Viewport-Height'
+// m3ui-vue ≥ 1.13.2: the seed default's CSS for the theme script, generated once per server (the seed doesn't change)
+const seedPaletteCss = (m3 as { seedPaletteCss?: (seed: string, options?: object) => Promise<string> }).seedPaletteCss
+let seedCss: Promise<string | undefined> | undefined
 
 interface I18n {
   locale: { value: string }
@@ -21,7 +24,7 @@ interface I18n {
 export default defineNuxtPlugin({
   name: 'm3ui',
   enforce: 'pre',
-  setup(nuxtApp) {
+  async setup(nuxtApp) {
     // The user's choice from the cookies the library writes, read the same on the server and the client, so both
     // render it (and the client switches to what it has stored once hydrated)
     const read = (name: string) => useCookie<string | undefined>(key(name), { decode: decodeURIComponent, readonly: true }).value
@@ -42,14 +45,17 @@ export default defineNuxtPlugin({
         res.setHeader('Vary', vary ? `${vary}, ${HINTS}` : HINTS)
       }
     }
+    // m3ui-vue ≥ 1.13.2: the request's host, so MLink tells links to this site from external ones on the server too
+    const host = import.meta.server ? useRequestURL().host : undefined
     const initialState = cookies
       ? {
           theme: read('m3-theme'),
           palette: read('m3-palette'),
           contrast: read('m3-contrast'),
           viewport: viewport.value ?? undefined,
+          host,
         } as M3InitialState
-      : undefined
+      : host ? { host } as M3InitialState : undefined
 
     // locale: 'auto' follows @nuxtjs/i18n's current language. Read lazily, on the first render: its plugin runs after
     // this one
@@ -67,10 +73,16 @@ export default defineNuxtPlugin({
     // Before the first paint: the server-rendered page otherwise shows light mode and the default palette until the
     // app's JS applies the user's choice
     if (import.meta.server && themeScript) {
+      // A seed default (and no palette): its CSS goes in the script, so the first visit shows it from the first paint
+      const seed = (options as { seed?: string }).seed
+      if (seed && !options.palette && seedPaletteCss) {
+        seedCss ??= seedPaletteCss(seed, (options as { seedOptions?: object }).seedOptions).catch(() => undefined)
+      }
+      const css = seedCss ? await seedCss : undefined
       useHead({
         script: [{
           key: 'm3ui-theme',
-          innerHTML: themeInitScript({ palette: options.palette, contrast: options.contrast, persistPalette: options.persistPalette, storagePrefix: prefix } as Parameters<typeof themeInitScript>[0]),
+          innerHTML: themeInitScript({ palette: options.palette, contrast: options.contrast, persistPalette: options.persistPalette, storagePrefix: prefix, seedCss: css } as Parameters<typeof themeInitScript>[0]),
           tagPriority: 'critical',
         }],
       })

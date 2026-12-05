@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.9.0] - Unreleased
+
+### Changed
+- **The `'ar'` locale preset sets `dir="rtl"`** (on `<html>` and for server rendering) unless `dir` or `app.head.htmlAttrs.dir` say otherwise
+
+### Fixed
+- A `seed` default shows from the first paint on a first visit: the server generates its CSS once and the theme script applies it (`@m3ui-vue/m3ui-vue` 1.13.2)
+- `MLink` treated absolute links to the site itself as external on the server: the plugin passes the request's host (`@m3ui-vue/m3ui-vue` 1.13.2)
+
 ## [0.8.2] - 2026-12-05
 
 ### Changed

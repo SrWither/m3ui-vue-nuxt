@@ -7,7 +7,7 @@ describe('dir', async () => {
     rootDir: fileURLToPath(new URL('./fixtures/rtl', import.meta.url)),
   })
 
-  it('sets dir="rtl" on <html>', async () => {
+  it('sets dir="rtl" on <html> from the Arabic preset alone', async () => {
     expect(await $fetch<string>('/')).toMatch(/<html[^>]*dir="rtl"/)
   })
 
