@@ -5,9 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [0.9.0] - Unreleased
+## [0.9.0] - 2026-12-05
 
 ### Changed
+- Tested with `@m3ui-vue/m3ui-vue` 1.13.2
 - **The `'ar'` locale preset sets `dir="rtl"`** (on `<html>` and for server rendering) unless `dir` or `app.head.htmlAttrs.dir` say otherwise
 
 ### Fixed
